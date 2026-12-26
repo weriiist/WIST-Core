@@ -3,7 +3,7 @@
   "id": "wistcore",
   "version": "${version}",
   "name": "WIST Core",
-  "description": "Ultra-optimized WIST Launcher core: Instant RP Reload, Custom Menu, Account Switcher, Keybinds & Mod Menu",
+  "description": "Ultra-optimized WIST Launcher core for 26.3: Instant RP Reload, Custom Menu, Account Switcher, Keybinds & Mod Menu",
   "authors": ["weriiist"],
   "license": "MIT",
   "environment": "client",
@@ -16,9 +16,8 @@
     "wistcore.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "~1.21.4",
-    "java": ">=21",
-    "fabric-api": "*"
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~26.3",
+    "java": ">=25"
   }
 }

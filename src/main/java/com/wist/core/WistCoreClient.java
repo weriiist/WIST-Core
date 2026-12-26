@@ -4,25 +4,25 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.screen.option.OptionsScreen;
-import net.minecraft.client.gui.screen.world.SelectWorldScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.session.Session;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.network.chat.Component;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class WistCoreClient implements ClientModInitializer {
@@ -30,7 +30,7 @@ public class WistCoreClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        System.out.println("[WIST Core] Ultra-Optimized Client Core initialized!");
+        System.out.println("[WIST Core 26.3] Ultra-Optimized Client Core initialized!");
     }
 
     public static Path getLauncherDir() {
@@ -41,14 +41,14 @@ public class WistCoreClient implements ClientModInitializer {
         return Path.of(System.getProperty("user.home"), "WIST-Launcher");
     }
 
-    public static void renderWistBackground(DrawContext ctx, int width, int height) {
+    public static void renderWistBackground(GuiGraphics ctx, int width, int height) {
         ctx.fillGradient(0, 0, width, height, 0xFF090712, 0xFF150B29);
         ctx.fill(0, 0, width, 2, 0xFF9333EA);
     }
 
     public static class WistTitleScreen extends Screen {
         public WistTitleScreen() {
-            super(Text.literal("WIST Client"));
+            super(Component.literal("WIST Client"));
         }
 
         @Override
@@ -58,47 +58,47 @@ public class WistCoreClient implements ClientModInitializer {
             int btnW = 220;
             int btnH = 22;
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Singleplayer"), b ->
-                    MinecraftClient.getInstance().setScreen(new SelectWorldScreen(this))
-            ).dimensions(cx - btnW / 2, cy - 48, btnW, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Singleplayer"), b ->
+                    Minecraft.getInstance().setScreen(new SelectWorldScreen(this))
+            ).bounds(cx - btnW / 2, cy - 48, btnW, btnH).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Multiplayer"), b ->
-                    MinecraftClient.getInstance().setScreen(new MultiplayerScreen(this))
-            ).dimensions(cx - btnW / 2, cy - 22, btnW, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Multiplayer"), b ->
+                    Minecraft.getInstance().setScreen(new JoinMultiplayerScreen(this))
+            ).bounds(cx - btnW / 2, cy - 22, btnW, btnH).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("WIST Accounts"), b ->
-                    MinecraftClient.getInstance().setScreen(new WistAccountScreen(this))
-            ).dimensions(cx - btnW / 2, cy + 4, 108, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("WIST Accounts"), b ->
+                    Minecraft.getInstance().setScreen(new WistAccountScreen(this))
+            ).bounds(cx - btnW / 2, cy + 4, 108, btnH).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("WIST Mods"), b ->
-                    MinecraftClient.getInstance().setScreen(new WistModMenuScreen(this))
-            ).dimensions(cx + 2, cy + 4, 108, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("WIST Mods"), b ->
+                    Minecraft.getInstance().setScreen(new WistModMenuScreen(this))
+            ).bounds(cx + 2, cy + 4, 108, btnH).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("WIST Keybinds"), b ->
-                    MinecraftClient.getInstance().setScreen(new WistKeybindScreen(this))
-            ).dimensions(cx - btnW / 2, cy + 30, 108, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("WIST Keybinds"), b ->
+                    Minecraft.getInstance().setScreen(new WistKeybindScreen(this))
+            ).bounds(cx - btnW / 2, cy + 30, 108, btnH).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Options"), b ->
-                    MinecraftClient.getInstance().setScreen(new OptionsScreen(this, MinecraftClient.getInstance().options))
-            ).dimensions(cx + 2, cy + 30, 108, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Options"), b ->
+                    Minecraft.getInstance().setScreen(new OptionsScreen(this, Minecraft.getInstance().options))
+            ).bounds(cx + 2, cy + 30, 108, btnH).build());
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Quit Game"), b ->
-                    MinecraftClient.getInstance().scheduleStop()
-            ).dimensions(cx - btnW / 2, cy + 58, btnW, btnH).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Quit Game"), b ->
+                    Minecraft.getInstance().stop()
+            ).bounds(cx - btnW / 2, cy + 58, btnW, btnH).build());
         }
 
         @Override
-        public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
             renderWistBackground(ctx, this.width, this.height);
             int cx = this.width / 2;
             int cy = this.height / 2;
 
             ctx.fill(cx - 125, cy - 95, cx + 125, cy + 90, 0x880D091A);
-            ctx.drawBorder(cx - 125, cy - 95, 250, 185, 0x66A855F7);
+            ctx.renderOutline(cx - 125, cy - 95, 250, 185, 0x66A855F7);
 
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "WIST CLIENT", cx, cy - 82, 0xE9D5FF);
-            String user = MinecraftClient.getInstance().getSession().getUsername();
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "Profile: " + user + " | Instant RP", cx, cy - 68, 0xC084FC);
+            ctx.drawCenteredString(this.font, "WIST CLIENT 26.3", cx, cy - 82, 0xE9D5FF);
+            String user = Minecraft.getInstance().getUser().getName();
+            ctx.drawCenteredString(this.font, "Profile: " + user + " | Instant RP", cx, cy - 68, 0xC084FC);
 
             super.render(ctx, mouseX, mouseY, delta);
         }
@@ -106,49 +106,49 @@ public class WistCoreClient implements ClientModInitializer {
 
     public static class WistAccountScreen extends Screen {
         private final Screen parent;
-        private TextFieldWidget nickField;
+        private EditBox nickField;
         private String status = "";
 
         public WistAccountScreen(Screen parent) {
-            super(Text.literal("WIST Accounts"));
+            super(Component.literal("WIST Accounts"));
             this.parent = parent;
         }
 
         @Override
         protected void init() {
             int cx = this.width / 2;
-            nickField = new TextFieldWidget(this.textRenderer, cx - 110, 46, 150, 20, Text.literal("Username"));
+            nickField = new EditBox(this.font, cx - 110, 46, 150, 20, Component.literal("Username"));
             nickField.setMaxLength(16);
-            this.addSelectableChild(nickField);
+            this.addWidget(nickField);
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Login"), b -> {
-                String name = nickField.getText().trim();
+            this.addRenderableWidget(Button.builder(Component.literal("Login"), b -> {
+                String name = nickField.getValue().trim();
                 if (name.length() >= 3) {
-                    switchSession(name);
+                    switchUser(name);
                     status = "Active: " + name;
                 }
-            }).dimensions(cx + 46, 46, 64, 20).build());
+            }).bounds(cx + 46, 46, 64, 20).build());
 
             List<String> saved = loadLauncherAccounts();
             int y = 78;
             for (String acc : saved) {
                 if (y > this.height - 55) break;
-                this.addDrawableChild(ButtonWidget.builder(Text.literal("Nick: " + acc), b -> {
-                    switchSession(acc);
+                this.addRenderableWidget(Button.builder(Component.literal("Nick: " + acc), b -> {
+                    switchUser(acc);
                     status = "Switched to: " + acc;
-                }).dimensions(cx - 110, y, 220, 20).build());
+                }).bounds(cx - 110, y, 220, 20).build());
                 y += 24;
             }
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b ->
-                    MinecraftClient.getInstance().setScreen(parent)
-            ).dimensions(cx - 60, this.height - 32, 120, 20).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Back"), b ->
+                    Minecraft.getInstance().setScreen(parent)
+            ).bounds(cx - 60, this.height - 32, 120, 20).build());
         }
 
-        private void switchSession(String username) {
+        private void switchUser(String username) {
             UUID uuid = UUID.nameUUIDFromBytes(("OfflinePlayer:" + username).getBytes(StandardCharsets.UTF_8));
-            Session next = new Session(username, uuid, "0", Optional.empty(), Optional.empty(), Session.AccountType.LEGACY);
-            ((com.wist.core.mixin.MinecraftClientMixin) MinecraftClient.getInstance()).wist$setSession(next);
+            User next = new User(username, uuid, "0", Optional.empty(), Optional.empty());
+            ((com.wist.core.mixin.MinecraftMixin) Minecraft.getInstance()).wist$setUser(next);
         }
 
         private List<String> loadLauncherAccounts() {
@@ -169,10 +169,10 @@ public class WistCoreClient implements ClientModInitializer {
         }
 
         @Override
-        public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
             renderWistBackground(ctx, this.width, this.height);
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "WIST ACCOUNT SWITCHER", this.width / 2, 16, 0xE9D5FF);
-            ctx.drawCenteredTextWithShadow(this.textRenderer, status, this.width / 2, 30, 0x6EE7B7);
+            ctx.drawCenteredString(this.font, "WIST ACCOUNT SWITCHER", this.width / 2, 16, 0xE9D5FF);
+            ctx.drawCenteredString(this.font, status, this.width / 2, 30, 0x6EE7B7);
             nickField.render(ctx, mouseX, mouseY, delta);
             super.render(ctx, mouseX, mouseY, delta);
         }
@@ -180,31 +180,31 @@ public class WistCoreClient implements ClientModInitializer {
 
     public static class WistKeybindScreen extends Screen {
         private final Screen parent;
-        private TextFieldWidget searchField;
-        private KeyBinding selectedBinding = null;
-        private final List<KeyBinding> filtered = new ArrayList<>();
+        private EditBox searchField;
+        private KeyMapping selectedBinding = null;
+        private final List<KeyMapping> filtered = new ArrayList<>();
 
         public WistKeybindScreen(Screen parent) {
-            super(Text.literal("WIST Keybinds"));
+            super(Component.literal("WIST Keybinds"));
             this.parent = parent;
         }
 
         @Override
         protected void init() {
             int cx = this.width / 2;
-            searchField = new TextFieldWidget(this.textRenderer, cx - 120, 36, 240, 20, Text.literal("Search..."));
-            searchField.setChangedListener(s -> rebuildButtons());
-            this.addSelectableChild(searchField);
+            searchField = new EditBox(this.font, cx - 120, 36, 240, 20, Component.literal("Search..."));
+            searchField.setResponder(s -> rebuildButtons());
+            this.addWidget(searchField);
             rebuildButtons();
         }
 
         private void rebuildButtons() {
-            this.clearChildren();
-            this.addSelectableChild(searchField);
+            this.clearWidgets();
+            this.addWidget(searchField);
             filtered.clear();
-            String q = searchField.getText().toLowerCase(Locale.ROOT).trim();
-            for (KeyBinding kb : MinecraftClient.getInstance().options.allKeys) {
-                String label = Text.translatable(kb.getTranslationKey()).getString();
+            String q = searchField.getValue().toLowerCase(Locale.ROOT).trim();
+            for (KeyMapping kb : Minecraft.getInstance().options.keyMappings) {
+                String label = Component.translatable(kb.getName()).getString();
                 if (q.isEmpty() || label.toLowerCase(Locale.ROOT).contains(q)) {
                     filtered.add(kb);
                 }
@@ -213,30 +213,30 @@ public class WistCoreClient implements ClientModInitializer {
             int cx = this.width / 2;
             int y = 64;
             for (int i = 0; i < Math.min(filtered.size(), 8); i++) {
-                KeyBinding kb = filtered.get(i);
-                String keyName = selectedBinding == kb ? "> Press key <" : kb.getBoundKeyLocalizedText().getString();
-                this.addDrawableChild(ButtonWidget.builder(Text.literal(keyName), b -> {
+                KeyMapping kb = filtered.get(i);
+                String keyName = selectedBinding == kb ? "> Press key <" : kb.getTranslatedKeyMessage().getString();
+                this.addRenderableWidget(Button.builder(Component.literal(keyName), b -> {
                     selectedBinding = kb;
                     rebuildButtons();
-                }).dimensions(cx + 45, y, 95, 20).build());
+                }).bounds(cx + 45, y, 95, 20).build());
                 y += 23;
             }
 
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b ->
-                    MinecraftClient.getInstance().setScreen(parent)
-            ).dimensions(cx - 60, this.height - 30, 120, 20).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Done"), b ->
+                    Minecraft.getInstance().setScreen(parent)
+            ).bounds(cx - 60, this.height - 30, 120, 20).build());
         }
 
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (selectedBinding != null) {
                 if (keyCode == 256) {
-                    selectedBinding.setBoundKey(InputUtil.UNKNOWN_KEY);
+                    selectedBinding.setKey(InputConstants.UNKNOWN);
                 } else {
-                    selectedBinding.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+                    selectedBinding.setKey(InputConstants.getKey(keyCode, scanCode));
                 }
-                KeyBinding.updateKeysByCode();
-                MinecraftClient.getInstance().options.write();
+                KeyMapping.resetMapping();
+                Minecraft.getInstance().options.save();
                 selectedBinding = null;
                 rebuildButtons();
                 return true;
@@ -245,17 +245,17 @@ public class WistCoreClient implements ClientModInitializer {
         }
 
         @Override
-        public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
             renderWistBackground(ctx, this.width, this.height);
             int cx = this.width / 2;
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "WIST KEYBIND MANAGER", cx, 14, 0xE9D5FF);
+            ctx.drawCenteredString(this.font, "WIST KEYBIND MANAGER", cx, 14, 0xE9D5FF);
             searchField.render(ctx, mouseX, mouseY, delta);
 
             int y = 70;
             for (int i = 0; i < Math.min(filtered.size(), 8); i++) {
-                KeyBinding kb = filtered.get(i);
-                String label = Text.translatable(kb.getTranslationKey()).getString();
-                ctx.drawTextWithShadow(this.textRenderer, label, cx - 140, y, 0xE9D5FF);
+                KeyMapping kb = filtered.get(i);
+                String label = Component.translatable(kb.getName()).getString();
+                ctx.drawString(this.font, label, cx - 140, y, 0xE9D5FF);
                 y += 23;
             }
             super.render(ctx, mouseX, mouseY, delta);
@@ -267,7 +267,7 @@ public class WistCoreClient implements ClientModInitializer {
         private final List<ModContainer> mods = new ArrayList<>();
 
         public WistModMenuScreen(Screen parent) {
-            super(Text.literal("WIST Mods"));
+            super(Component.literal("WIST Mods"));
             this.parent = parent;
             for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
                 String id = mod.getMetadata().getId();
@@ -280,22 +280,22 @@ public class WistCoreClient implements ClientModInitializer {
         @Override
         protected void init() {
             int cx = this.width / 2;
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b ->
-                    MinecraftClient.getInstance().setScreen(parent)
-            ).dimensions(cx - 60, this.height - 32, 120, 20).build());
+            this.addRenderableWidget(Button.builder(Component.literal("Close"), b ->
+                    Minecraft.getInstance().setScreen(parent)
+            ).bounds(cx - 60, this.height - 32, 120, 20).build());
         }
 
         @Override
-        public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
             renderWistBackground(ctx, this.width, this.height);
             int cx = this.width / 2;
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "WIST MODS (" + mods.size() + ")", cx, 16, 0xE9D5FF);
+            ctx.drawCenteredString(this.font, "WIST MODS (" + mods.size() + ")", cx, 16, 0xE9D5FF);
 
             int y = 42;
             for (int i = 0; i < Math.min(mods.size(), 10); i++) {
                 ModContainer m = mods.get(i);
                 String line = "- " + m.getMetadata().getName() + " (" + m.getMetadata().getVersion().getFriendlyString() + ")";
-                ctx.drawTextWithShadow(this.textRenderer, line, cx - 140, y, 0xFFFFFF);
+                ctx.drawString(this.font, line, cx - 140, y, 0xFFFFFF);
                 y += 18;
             }
             super.render(ctx, mouseX, mouseY, delta);

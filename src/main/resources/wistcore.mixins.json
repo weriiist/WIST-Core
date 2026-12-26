@@ -1,0 +1,14 @@
+﻿{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.wist.core.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "TitleScreenMixin",
+    "MinecraftClientMixin",
+    "SplashOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

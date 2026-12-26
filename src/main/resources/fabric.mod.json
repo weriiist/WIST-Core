@@ -1,0 +1,24 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "wistcore",
+  "version": "${version}",
+  "name": "WIST Core",
+  "description": "Ultra-optimized WIST Launcher core: Instant RP Reload, Custom Menu, Account Switcher, Keybinds & Mod Menu",
+  "authors": ["weriiist"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.wist.core.WistCoreClient"
+    ]
+  },
+  "mixins": [
+    "wistcore.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

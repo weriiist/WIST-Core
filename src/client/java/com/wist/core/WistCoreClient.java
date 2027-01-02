@@ -1,4 +1,4 @@
-﻿package com.wist.core;
+package com.wist.core;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wist.core.config.WistConfig;

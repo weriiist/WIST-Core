@@ -1,4 +1,4 @@
-﻿package com.wist.core.gui;
+package com.wist.core.gui;
 
 import com.wist.core.config.WistConfig;
 import net.minecraft.client.gui.GuiGraphics;

@@ -1,4 +1,4 @@
-﻿package com.wist.core.config;
+package com.wist.core.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

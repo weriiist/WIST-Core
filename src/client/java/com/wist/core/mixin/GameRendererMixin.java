@@ -1,4 +1,4 @@
-﻿package com.wist.core.mixin;
+package com.wist.core.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wist.core.WistCoreClient;

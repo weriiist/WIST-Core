@@ -1,11 +1,10 @@
 ﻿{
   "schemaVersion": 1,
-  "id": "wistcore",
+  "id": "wist-core",
   "version": "${version}",
   "name": "WIST Core",
-  "description": "Ultra-optimized WIST Launcher core for 26.3: Instant RP Reload, Custom Menu, Account Switcher, Keybinds & Mod Menu",
-  "authors": ["weriiist"],
-  "license": "MIT",
+  "description": "WIST Engine Client Core for Minecraft 26.3",
+  "authors": ["WIST"],
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -13,11 +12,12 @@
     ]
   },
   "mixins": [
-    "wistcore.mixins.json"
+    "wist-core.client.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.18.0",
+    "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
-    "java": ">=25"
+    "java": ">=25",
+    "fabric-api": "*"
   }
 }
